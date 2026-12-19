@@ -1,0 +1,184 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>DTV Biology | Digestion • Tiêu hóa</title>
+<style>
+*{box-sizing:border-box}body{background:#061628;color:#effaff;margin:0;font:15px Arial}main{max-width:1180px;margin:auto;padding:8px}header,nav,footer,#options,.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}header{padding:3px 4px 10px;border-bottom:1px solid #284159}img{width:46px}strong{color:#68efd4}h1{font-size:20px;margin:0 auto 0 10px}small{display:block;font-size:.86em;color:#bfd7eb;font-weight:400;margin-top:3px}button,select{cursor:pointer;background:#153149;color:white;border:1px solid #315571;border-radius:8px;font:600 14px Arial;padding:8px 11px}button:hover{border-color:#67f8dc}button.on,#play{color:#062634;background:#68efd4}button.on small{color:#0c4547}#options{justify-content:space-between;margin:8px 0}nav{align-items:stretch}nav button{flex:1;padding:6px 3px}canvas{width:100%;display:block;cursor:pointer}#note{margin:6px 0 9px;padding:10px 16px;background:#103049;border-left:4px solid #60e8cd;border-radius:8px;font-size:16px;line-height:1.35}#note small{font-size:15px;color:#c3dcec}footer{padding:4px 0;justify-content:center}input{flex:1;min-width:95px;accent-color:#68efd4}#time{font-variant-numeric:tabular-nums}#note b{color:#75f1d6}.group{gap:4px}
+@media(max-width:940px){button,select{font-size:13px;padding:6px}h1{font-size:17px}#options{justify-content:center}#note,#note small{font-size:14px}}
+@media(max-width:680px){header,.group{justify-content:center}h1{margin:0;text-align:center;width:100%;order:5}nav button{flex:1 1 29%}input{order:6;flex-basis:100%}#note{padding:7px}main{padding:4px}}
+</style>
+<main><header><img id="logo" alt="DTV"><strong>DTV Biology</strong><h1 id="heading"></h1><div class="group" id="langs"></div></header>
+<section id="options"><div class="group" id="parts"></div><div class="group" id="foods"></div><div class="group" id="levels"></div></section>
+<canvas id="cv" width="1200" height="490"></canvas><div id="note"></div><nav id="tabs"></nav>
+<footer><button id="play"></button><button id="reset">↺</button><button id="prev">◀</button><button id="next">▶</button><input id="seek" type="range" min="0" step=".01"><span id="time"></span><select id="speed"></select><button id="full">⛶</button></footer></main>
+<script>
+const emblem=new Image();emblem.src='data:image/webp;base64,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';
+const c=cv.getContext('2d'),old='#84caff',fresh='#55ecc7',rna='#ffc35f',ink='#061628',white='#f3f9ff',soft='#c2d7e8',colors={A:'#63e6ae',T:'#ff8e9d',G:'#ffd05d',C:'#76bfff',U:'#dfadff'},comp={A:'T',T:'A',G:'C',C:'G'};
+let t=0,last=null,running=true;
+function text(s,x,y,n,color=white,align='center',w=700){c.fillStyle=color;c.textAlign=align;c.font=w+' '+n+'px Liberation Sans, Arial';c.fillText(s,x,y)}
+function bar(x,y,u,z,col,w=3){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,z);c.stroke()}
+function box(x,y,w,h,col,r=9){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+const blue='#449ffd',red='#ff6579',O='#67f8dc',C='#ffce65',pi=Math.PI;
+function oval(x,y,a,b,col,edge,w=2,angle=0){c.beginPath();c.ellipse(x,y,a,b,angle,0,pi*2);c.fillStyle=col;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}}
+function vec(x,y,u,z,col,w=4){let a=Math.atan2(z-y,u-x);bar(x,y,u,z,col,w);for(let q of [-.58,.58])bar(u,z,u-12*Math.cos(a+q),z-12*Math.sin(a+q),col,w)}
+function curve(s){let a=Math.max(0,Math.min(1,s));return a*a*(3-2*a)}
+
+const $=id=>document.getElementById(id);
+$('logo').src=emblem.src;
+let part=0,lang=0,food=0,level=0,step=-1;
+const A='#ffc651',P='#ff91ab',L='#87c5ff',M='#72eed0',cols=[A,P,L];
+const data=[
+[
+['Mouth|Miệng','Teeth break food into smaller pieces. Saliva moistens it and the tongue forms a bolus.|Răng nghiền nhỏ thức ăn. Nước bọt làm ẩm, lưỡi đảo và tạo viên thức ăn.','Salivary amylase starts breaking starch into shorter chains and maltose.|Amylase trong nước bọt bắt đầu phân giải tinh bột thành các chuỗi ngắn hơn và maltose.'],
+['Esophagus|Thực quản','A wave of muscle contraction pushes the bolus toward the stomach.|Một làn sóng co cơ đẩy viên thức ăn xuống dạ dày.','The muscles contract behind the bolus and relax ahead of it. This is peristalsis.|Cơ co phía sau và giãn phía trước viên thức ăn. Đó là nhu động.'],
+['Stomach|Dạ dày','The stomach churns food and mixes it with gastric juice. Protein digestion begins here.|Dạ dày co bóp, nhào trộn thức ăn với dịch vị. Quá trình tiêu hóa protein bắt đầu tại đây.','Hydrochloric acid helps unfold proteins and activate pepsinogen. Pepsin cuts proteins into peptides.|Hydrochloric acid giúp làm biến đổi cấu trúc protein và hoạt hóa pepsinogen. Pepsin cắt protein thành peptide.'],
+['Duodenum|Tá tràng','Bile from the liver is stored in the gallbladder. It disperses fat into small droplets. Pancreatic juice supplies enzymes.|Gan tạo dịch mật, túi mật dự trữ mật. Mật giúp chia khối mỡ thành những giọt nhỏ. Dịch tụy cung cấp enzyme.','Bile salts emulsify fat without breaking its chemical bonds. Pancreatic bicarbonate helps neutralize acid.|Muối mật nhũ tương hóa lipid mà không cắt liên kết hóa học của lipid. Bicarbonate trong dịch tụy giúp trung hòa acid.'],
+['Small intestine|Ruột non','Most digestion and nutrient absorption take place here. Choose Part 2 to explore a villus.|Phần lớn quá trình tiêu hóa và hấp thụ chất dinh dưỡng diễn ra tại đây. Chọn phần 2 để xem một lông ruột.','Pancreatic enzymes and intestinal brush-border enzymes complete most digestion. Products cross the intestinal epithelium.|Enzyme của tụy và enzyme ở bờ bàn chải ruột non hoàn tất phần lớn quá trình tiêu hóa. Sản phẩm đi qua biểu mô ruột.'],
+['Large intestine|Ruột già','The large intestine absorbs more water and salts. The remaining material forms feces.|Ruột già hấp thụ thêm nước và muối khoáng. Phần bã còn lại tạo thành phân.','Gut microbes ferment some fiber. Water and electrolytes are absorbed, and feces move toward the rectum.|Vi sinh vật đường ruột lên men một phần chất xơ. Nước và chất điện giải được hấp thụ, phân chuyển về trực tràng.']
+],[
+['Villus|Lông ruột','Villi increase the surface area for absorption. Each villus contains blood capillaries and a central lacteal.|Lông ruột làm tăng diện tích hấp thụ. Bên trong có mạng mao mạch máu và một mao mạch bạch huyết ở giữa.','Microvilli on epithelial cells further increase surface area. Nutrients cross these cells before entering vessels.|Vi nhung mao trên tế bào biểu mô làm tăng thêm diện tích hấp thụ. Chất dinh dưỡng đi qua các tế bào này trước khi vào mạch.'],
+['Blood route|Đường máu','Glucose and amino acids cross the lining of the villus and enter blood capillaries.|Glucose và amino acid đi qua biểu mô lông ruột rồi vào mao mạch máu.','Transport proteins move glucose and amino acids through intestinal cells. The hepatic portal vein carries them toward the liver.|Protein vận chuyển giúp glucose và amino acid đi qua tế bào ruột. Tĩnh mạch cửa đưa chúng về gan.'],
+['Lymph route|Đường bạch huyết','Most long-chain dietary fats enter lymph after being repackaged inside intestinal cells.|Phần lớn lipid chứa fatty acid chuỗi dài được đóng gói lại trong tế bào ruột, sau đó đi vào bạch huyết.','Long-chain fatty acids and monoglycerides are rebuilt into triglycerides and packaged into chylomicrons, which enter lacteals.|Long-chain fatty acid và monoglyceride được dùng để tái tạo triglyceride, đóng gói thành chylomicron rồi đi vào mao mạch bạch huyết.'],
+['Destinations|Nơi đến','Blood carries absorbed sugars and amino acids to the liver first. Lymph carrying fat particles eventually drains into veins.|Máu đưa đường đơn và amino acid về gan trước. Bạch huyết mang các hạt lipid cuối cùng đổ vào tĩnh mạch.','Portal blood flows through the liver before returning to the heart. Chylomicrons travel through the thoracic duct to the venous circulation.|Máu tĩnh mạch cửa đi qua gan trước khi về tim. Chylomicron theo ống ngực vào hệ tĩnh mạch.']
+]];
+const meals=['Mixed meal|Bữa hỗn hợp','Rice|Cơm','Meat|Thịt','Oil|Dầu ăn'];
+function pair(s){let [a,b]=s.split('|');return !b||b===a?[a]:lang?[lang===1?a:b]:[a,b]}
+function html(s){let [a,b]=pair(s);return a+(b?'<small>'+b+'</small>':'')}
+function one(s){return pair(s).join(' / ')}
+function lab(s,x,y,n=19,col=white,w=390){
+ let ls=pair(s);ls.forEach((q,i)=>{let size=i?n-2:n;c.font='bold '+size+'px Arial';size=Math.min(size,size*w/Math.max(1,c.measureText(q).width));text(q,x,y+(i?1.08*n:0),size,i?soft:col)})
+}
+function dot(x,y,r,col){oval(x,y,r,r,col)}
+function shape(d,a,b,w=3){let p=new Path2D(d);if(a){c.fillStyle=a;c.fill(p)}if(b){c.strokeStyle=b;c.lineWidth=w;c.stroke(p)}}
+function travel(path,f){f=Math.max(0,Math.min(.99999,f))*(path.length-1);let i=Math.floor(f),q=f-i;return path[i].map((x,j)=>x+(path[i+1][j]-x)*q)}
+function pipe(path,col,w){c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function stream(path,v,col,n=4,r=6){for(let i=0;i<n;i++){let [x,y]=travel(path,(i/n+v)%1);dot(x,y,r,col)}}
+const route=[[[135,70],[180,70],[222,75]],[[222,75],[222,117],[222,159],[237,187]],[[237,187],[296,191],[306,219],[273,239],[243,224],[273,202],[288,232],[216,237]],[[216,237],[166,244],[158,269],[204,281]],[[204,281],[300,292],[307,311],[183,317],[173,342],[307,347],[302,374],[174,379],[143,386],[107,385]],[[107,385],[107,310],[107,265],[202,265],[280,265],[361,265],[361,395],[282,411],[236,426],[236,461]]];
+function tract(k,f,v){
+ let wave=Math.sin(v*5),p=travel(route[k],f);
+ shape('M122 61 Q141 8 211 18 Q274 24 249 100 L249 120 Q402 129 407 238 L400 451 Q249 487 64 451 L58 213 Q65 130 199 121 L198 102 L148 102 L141 81 L117 74Z','#132f49','#325573');
+ pipe([[141,70],[211,70],[222,81],[222,162],[245,194]],'#de7a78',24);
+ pipe([[141,70],[211,70],[222,81],[222,162],[245,194]],'#874355',12);
+ for(let i=0;i<5;i++){box(144+i*10,55,9,11,'#ffecd3',3);box(144+i*10,75+(k===0?5*wave:0),9,10,'#ffecd3',3)}
+ if(k===1)bar(211,p[1]-13,233,p[1]-13,C,4);
+ shape('M90 182 Q116 130 213 159 Q248 171 215 192 Q172 215 101 222 Q80 216 90 182','#a94743','#ef8a69');
+ oval(164,214,12,18,'#78bd6d','#b2e48b');
+ c.save();c.translate(270,212);c.scale(1+(k===2?.046*wave:0),1);shape('M-50 -43 Q-29 -13 -15 -39 C41 -94 100 19 14 40 Q-34 51 -54 31 L-62 18 Q-11 16 -24 -8 L-50 -28Z','#c6596d','#ffb497');c.restore();
+ oval(236,248,61,10,'#edaa54','#ffdc91');
+ 
+ pipe(route[4].slice(0,-1),'#ab5e64',23);pipe(route[4].slice(0,-1),'#feac8f',14);
+ pipe(route[5],'#994b62',32);pipe(route[5],'#d97978',23);
+ for(let j=0;j<52;j++){let [x,y]=travel(route[5],j/52);oval(x,y,13,13,'#d98079','#a95366',1)}
+ pipe(route[3],'#e39b83',14);pipe([[174,379],[143,386],[107,385]],'#feac8f',13);if(k===3){stream([[165,216],[165,250]],v*.55,'#b3ed69',3,4);stream([[245,248],[177,251]],v*.55,C,4,4)}
+ if(k===5)for(let i=0;i<4;i++)stream([[96,290+i*28],[54,290+i*28]],v*.7,L,2,4);
+ for(let [i,s,x,y,tx,ty] of [[0,data[0][0][0],65,43,143,69],[1,data[0][1][0],338,75,232,120],[3,'Liver|Gan',72,133,129,173],[2,data[0][2][0],399,179,319,205],[3,'Pancreas|Tụy',413,229,286,248],[4,data[0][4][0],115,431,190,372],[5,data[0][5][0],374,437,356,390]]){
+ bar(x,y+6,tx,ty,i===k?C:'#8baac0',1.5);box(x-65,y-19,130,lang?25:43,'#0b2238',7);lab(s,x,y,16,i===k?C:white,119)}
+ if(k===3){bar(116,232,157,219,O,1.5);lab('Gallbladder|Túi mật',84,234,14,O,113)}
+ dot(...p,16,'#ffe49252');oval(...p,11,11,k===5?'#9f5731':cols[food-1]||C,white,2)
+}
+function villus(k,f,v){
+ shape('M58 460 L79 200 Q94 49 240 49 Q399 49 403 200 L425 460','#653848','#edac96',29);
+ for(let j=0;j<17;j++){let a=pi+j*pi/16;oval(241+164*Math.cos(a),209+159*Math.sin(a),13,22,'#f1af8c','#8f5662',2,a+pi/2)}
+ for(let j=0;j<10;j++)for(let d of [-1,1])oval(241+d*(164+2*j),228+23*j,21,11,'#edaf94','#96596c',2);
+ let blood=[[143,464],[143,252],[159,155],[204,119],[280,119],[332,166],[340,258],[340,464]];
+ pipe(blood,'#ec667c',25);pipe(blood,'#932f4c',17);stream(blood,v*.18,'#fe8999',16,5);
+ bar(242,184,242,463,'#85efbf',54);bar(242,184,242,463,'#167b70',46);
+ box(143,0,194,39,ink,9);lab('Intestinal lumen|Lòng ruột',240,16,16,white);
+ for(let i=0;i<3;i++){
+ if(food&&food!==i+1)continue;
+ let path=i===2?[[23,326],[88,326],[185,326],[241,326],[241,401],[241,459]]:[[19,103+i*49],[95,119+i*47],[159,157],[204,119],[280,119],[332,166],[340,258],[340,464]];
+ c.save();c.globalAlpha=(k===1&&i===2||k===2&&i!==2)?.35:1;
+ if(i===2){for(let j=0;j<6;j++){let [x,y]=travel(path,(v*.14+.26+j/6)%1);if(x>98){oval(x,y,10,10,'#19517b',L,2);dot(x-3,y,3,L);dot(x+3,y,3,L)}else dot(x,y,5,L)}}else stream(path,v*.14+i*.13,cols[i],9,7);c.restore()}
+ box(105,205,273,54,ink,10);lab('Blood capillaries|Mao mạch máu',242,227,19,P);
+ box(170,353,147,55,ink,9);lab('Lacteal|Mạch bạch huyết',244,375,17,M,139);
+ bar(386,140,429,72,white,1.3);box(370,34,115,44,ink,7);lab('Epithelium|Biểu mô',428,52,16,'#ffdbb0',109)
+}
+function beads(x,y,i,count,gap){
+ for(let j=0;j<count;j++){
+ let X=x+(j-(count-1)/2)*gap;
+ if(j&&gap<19)bar(X-gap,y,X,y,cols[i],5);
+ if(i===1)box(X-7,y-7,14,14,P,4);else dot(X,y,i===2?9:7,cols[i])
+ }
+}
+function panel(k,f,v){
+ let head=part?'Absorption pathways|Các đường hấp thụ':'Food breakdown|Biến đổi thức ăn';
+ lab(head,849,35,24,M);
+ let rows=part?[
+ ['Glucose','Blood|Máu','Liver|Gan'],
+ ['Amino acids|Amino acid','Blood|Máu','Liver|Gan'],
+ ['Chylomicrons|Chylomicron','Lymph|Bạch huyết','Veins|Tĩnh mạch']]:
+ [
+ ['Starch|Tinh bột',k===0?'Salivary amylase|Amylase nước bọt':k===1?'Swallowing|Nuốt':k===2?'Mixing|Nhào trộn':k===3?'Pancreatic amylase|Amylase tụy':'Maltase','Maltose'],
+ ['Protein',k<2?'Mechanical|Cơ học':k===2?'Pepsin':k===3?'Proteases|Protease':'Peptidases|Peptidase','Peptides|Peptide'],
+ ['Fat|Lipid',k<3?'Mixing|Trộn':k===3?'Bile salts|Muối mật':'Lipase','Fat droplets|Giọt mỡ']];
+ if(!part&&k===5)rows=[['Water|Nước','Absorption|Hấp thụ','Blood|Máu'],['Mineral salts|Muối khoáng','Absorption|Hấp thụ','Blood|Máu'],['Residue|Bã thức ăn','Water loss|Mất nước','Feces|Phân']];
+ for(let i=0;i<3;i++){
+ let y=128+116*i,col=cols[i],a=rows[i],isEnd=!part&&k===5;
+ let on=isEnd||!food||food===i+1;
+ let change=k>=[0,2,3][i],final=k===4;
+ if(!part&&!isEnd){
+ if(final){a[0]=a[2];a[2]=['Glucose','Amino acids|Amino acid','Fatty acids + monoglycerides|Fatty acid + monoglyceride'][i]}
+ else if(!change)a[2]=a[0];
+ else if(i===0&&(k===1||k===2))a[0]=a[2]='Starch + maltose|Tinh bột + maltose';
+ else if(i===1&&k===3){a[0]='Long peptides|Peptide dài';a[2]='Short peptides|Peptide ngắn'}
+ if(i===0&&(k===0||k===3))a[2]='Maltose + short chains|Maltose + chuỗi ngắn';
+ }
+ c.save();if(!on)c.globalAlpha=.33;
+ box(521,y-50,656,108,'#132f48',15);box(521,y-37,5,80,col,2);
+ lab(a[0],633,y+14,18,col,180);lab(a[2],1062,y+14,18,col,216);
+ lab(a[1],843,y+12,17,white,190);
+ vec(725,y-21,957,y-21,'#7196ac',3);
+ if(part||isEnd){
+ if(on)stream([[726,y-21],[957,y-21]],v*.41,col,4,6);
+ for(let x of [632,1062]){if(i===2&&part){oval(x,y-22,16,16,'#2d6992',col);for(let j=0;j<4;j++)dot(x+7*Math.cos(j*1.57),y-22+7*Math.sin(j*1.57),4,col)}
+ else beads(x,y-22,i,3,23)}
+ }else{
+ let cutting=change&&!(i===0&&(k===1||k===2)),z=(v*.45)%1;
+ if(i===2&&!final)dot(632,y-22,17,col);else beads(632,y-22,i,final?4:6,15);
+ if(cutting){
+ let x=728+221*z;
+ beads(x,y-22,i,3,14+curve((z-.5)*2)*12);
+ if(i===2&&k===3){for(let j=0;j<5;j++)dot(831+6*j,y-39,3,M)}else oval(839,y-36+Math.sin(z*pi)*12,18,10,'#50beaa','#b7ffec',2);
+ if(i===0&&!final){beads(1039,y-22,0,2,14);beads(1086,y-22,0,2,14)}
+ else beads(1062,y-22,i,4,28)
+ }else{stream([[727,y-21],[955,y-21]],v*.42,col,5,5);if(i===2)dot(1062,y-22,16,col);else beads(1062,y-22,i,6,15)}
+ }
+ c.restore()
+ }
+ let hint=part?'Blue particles represent long-chain fat products.|Hạt xanh biểu diễn sản phẩm từ lipid chuỗi dài.':'Food choices highlight the main nutrient only.|Mỗi món chỉ minh họa nhóm chất chính.';
+ if(!part&&k===5)hint='Most nutrients have already been absorbed.|Phần lớn chất dinh dưỡng đã được hấp thụ trước đó.';
+ lab(hint,847,452,17,soft,639)
+}
+function draw(v){
+ let k=Math.min(data[part].length-1,Math.floor(v/10)),f=(v-k*10)/10;
+ c.lineCap='round';c.lineJoin='round';box(0,0,1200,490,ink,0);box(0,0,492,490,'#0c243b',19);box(503,0,697,490,'#0c243b',19);
+ if(part)villus(k,f,v);else tract(k,f,v);
+ panel(k,f,v);
+ if(k!==step){step=k;let row=data[part][k];let desc=row[1+level];let chosen=food&&part&&((k===1&&food===3)||(k===2&&food!==3));
+ if(chosen)desc=food===3?'Follow the blue particles into the central lacteal. Select the lymph route for details.|Theo dõi các hạt xanh vào mao mạch bạch huyết ở giữa. Chọn đường bạch huyết để xem chi tiết.':'These nutrients enter blood capillaries. Select the blood route for details.|Các chất này vào mao mạch máu. Chọn đường máu để xem chi tiết.';
+ $('note').innerHTML=html(desc);
+ [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===k))}
+ $('seek').value=v;$('time').textContent=Math.floor(v)+' / '+duration()+' s';
+ $('play').textContent=one(running?'Pause|Dừng':'Play|Phát')
+}
+function duration(){return data[part].length*10}
+function group(id,labels,index,handle,stack=false){
+ let el=$(id);el.replaceChildren();labels.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML=stack?html(s):one(s);b.className=i===index?'on':'';b.onclick=()=>handle(i);el.append(b)})
+}
+function ui(){
+ $('heading').innerHTML=html(part?'Absorption in a villus|Hấp thụ qua lông ruột':'The journey of food|Hành trình của thức ăn');
+ group('langs',['EN · VI','EN','VI'],lang,i=>{lang=i;ui()});
+ group('parts',['1 · Digestion|1 · Tiêu hóa','2 · Absorption|2 · Hấp thụ'],part,i=>{part=i;t=0;ui()},true);
+ group('foods',meals,food,i=>{food=i;ui()},true);
+ group('levels',['Basic|THCS','Advanced|THPT'],level,i=>{level=i;ui()},true);
+ group('tabs',data[part].map(r=>r[0]),-1,i=>{t=i*10;draw(t)},true);
+ for(let [id,s] of Object.entries({reset:'Restart|Xem lại',prev:'Previous|Trước',next:'Next|Tiếp',full:'Fullscreen|Toàn màn hình',speed:'Speed|Tốc độ',seek:'Time|Thời gian',cv:'Click to pause or play|Bấm để dừng hoặc phát'})){$(id).title=one(s);$(id).setAttribute('aria-label',one(s))}
+ $('seek').max=duration();step=-1;draw(t)
+}
+for(let i=1;i<=8;i++)$('speed').add(new Option(i/4+'×',i/4));$('speed').value='1';
+$('play').onclick=cv.onclick=()=>{running=!running;draw(t)};
+$('prev').onclick=()=>{t=Math.max(0,(step-1)*10);draw(t)};
+$('next').onclick=()=>{t=(step+1)*10%duration();draw(t)};
+$('reset').onclick=()=>{t=0;running=true;draw(t)};
+$('seek').oninput=()=>{running=false;t=+$('seek').value;draw(t)};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>window.open(location.href,'_blank','noopener'));
+function tick(now){if(running){t=(t+Math.min(.1,(now-(last??now))/1000)*Number($('speed').value))%duration();draw(t)}last=now;requestAnimationFrame(tick)}
+ui();requestAnimationFrame(tick);
+</script></html>
